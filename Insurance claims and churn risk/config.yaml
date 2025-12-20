@@ -1,0 +1,6 @@
+data:
+  synthetic_path: data/synthetic/insurance_policies.csv
+
+analysis:
+  high_loss_ratio_threshold: 0.75
+  churn_claim_days: 60

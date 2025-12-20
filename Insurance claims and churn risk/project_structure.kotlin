@@ -1,0 +1,23 @@
+insurance-data-analysis/
+│
+├── README.md
+├── config.yaml
+├── requirements.txt
+│
+├── data/
+│   ├── raw/
+│   │   └── base_insurance_data.csv
+│   ├── synthetic/
+│   │   └── insurance_policies.csv
+│
+├── src/
+│   ├── generate_synthetic_data.py
+│   ├── load_data.py
+│   ├── analysis.py
+│   ├── business_questions.py
+│   └── utils.py
+│
+├── outputs/
+│   └── summary_metrics.csv
+│
+└── run_analysis.py
