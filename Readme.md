@@ -1,3 +1,5 @@
+### @author-Saket Mishra
+
 # Insurance Customer & Claims Analysis
 
 ## Objective
@@ -36,3 +38,4 @@ Synthetic data allows modeling realistic insurance economics
 pip install -r requirements.txt
 python src/generate_synthetic_data.py
 python run_analysis.py
+
