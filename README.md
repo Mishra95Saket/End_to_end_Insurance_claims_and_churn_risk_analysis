@@ -1,43 +1,46 @@
-# Insurance Claims and Churn Risk Analysis
+# Insurance claims and churn risk
 
-Which policyholders cost the most, do premiums keep up with risk, and do large claims go along with customers leaving? This project works through those questions on 5,000 simulated insurance policies.
+**Do higher premiums reliably identify policies with larger losses?** I used Python and pandas to examine 5,000 synthetic policies. The key distinction is between the dollar amount of claims and the share of premium those claims consume.
 
-## What it found
+[Data generator](src/generate_synthetic_data.py) · [Analysis functions](src/business_questions.py) · [Run all four comparisons](run_analysis.py)
 
-- **Smokers cost more.** Their claims averaged $582 a year against $381 for non-smokers, about 1.5 times as much.
-- **Premium says little about loss ratio.** The two are only weakly related (a correlation of -0.12), so paying more doesn't mean much more or less of it goes back out in claims.
-- **Region barely matters.** In every region, 40% to 45% of policies have a loss ratio above 0.75.
-- **Churn follows large claims, by design.** The simulation marks a policy as churned once its claims pass 90% of the premium. That result shows the rule working, not a discovery.
+## Findings from the seeded sample
 
-## The data
+| Measure | Result | Interpretation |
+| --- | --- | --- |
+| Average annual claims by modeled smoking status | $582 vs. $381 | The simulation adds a premium surcharge and ties expected claims to premium. This difference reflects those assumptions. |
+| Premium vs. loss ratio | Pearson correlation of −0.12 | Higher premiums are a weak indicator of the proportion paid out as claims. |
+| Loss ratio above 75% | 39.8% in the East to 45.4% in the North | Regional rates use the number of policies in each region as the denominator. |
+| Policies labeled as churned | 1,801 of 5,000 | The generator sets the churn flag when claims exceed 90% of premium. |
 
-All 5,000 policies are made up. The columns are inspired by a public insurance dataset on Kaggle: age, BMI, smoker, region, annual premium, annual claims, loss ratio and churn. Synthetic data makes it possible to include loss ratios and churn, which public datasets rarely have.
+**Why the churn label matters.** A model that sees annual claims and premium could reconstruct the labeling rule. To test whether a claim predicts future cancellation, I would use only information available before renewal and evaluate against independently observed cancellations.
 
-## Run it
+## Reproduce the results
 
 ```bash
 git clone https://github.com/Mishra95Saket/End_to_end_Insurance_claims_and_churn_risk_analysis.git
 cd End_to_end_Insurance_claims_and_churn_risk_analysis
-pip install -r requirements.txt
-mkdir -p data/synthetic
+python -m pip install -r requirements.txt
+python -c "from pathlib import Path; Path('data/synthetic').mkdir(parents=True, exist_ok=True)"
 python src/generate_synthetic_data.py
 python run_analysis.py
 ```
 
-On Windows, use `mkdir data\synthetic` for the fourth line. The random seed is fixed, so you'll get the same numbers.
+The generator uses a fixed seed of 42. The runner reads the data path and high-loss threshold from [config.yaml](config.yaml). It prints counts by region. To calculate the regional percentages and churn count above, run this from the same folder.
 
-## Files
+```python
+import pandas as pd
 
-| File | What it does |
-| --- | --- |
-| `src/generate_synthetic_data.py` | Creates the 5,000 policies |
-| `src/business_questions.py` | One function for each question |
-| `run_analysis.py` | Runs all four and prints the answers |
-| `config.yaml` | File path and the loss ratio cutoff |
+policies = pd.read_csv("data/synthetic/insurance_policies.csv")
+above = policies["loss_ratio"] > 0.75
+print(above.groupby(policies["region"]).mean().mul(100).round(1))
+print(policies["churned"].sum())
+```
 
-## Next steps
+## Scope
 
-- Replace the built-in churn rule with a model that has to learn it
-- Add a fraud flag
-- Test how price changes would affect loss ratios
-- Build a Tableau or Power BI dashboard
+The data contains age, BMI, smoking status, region, annual premiums and annual claims. All policies are simulated. The results illustrate a pricing review workflow and should not be used to set premiums.
+
+---
+
+[Saket Mishra](https://github.com/Mishra95Saket) · [Project portfolio](https://sites.google.com/view/analystinsightimpact/project-page) · [LinkedIn](https://www.linkedin.com/in/saket-m/)
